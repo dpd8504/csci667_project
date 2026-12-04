@@ -125,31 +125,26 @@ The CSV field `memory_bytes` counts only the bit array. It excludes Python objec
 
 ### Python vs. C Efficiency
 
-We compared the Python implementation with an alternate C implementation using **1,000,000 inserted keys**, **100,000 absent queries**, **7 hash positions per key**, and **512-bit blocks**. Both programs ran on the same machine, and timings were reported as medians across three trials.
+We compared the Python implementation with the corrected C implementation using **1,000,000 inserted keys**, **100,000 absent queries**, **7 hash positions per key**, and **512-bit blocks**. Both programs ran on the same machine, and timings are medians across three trials. Timings include hashing.
 
 | Implementation | Insertion (ns/key) | Present Lookup (ns/key) | Absent Lookup (ns/key) | False-Positive Rate |
 |---|---:|---:|---:|---:|
-| Python standard | 2,211 | 2,230 | 1,771 | 0.817% |
-| C standard | 51.3 | 23.2 | 30.6 | 0.736% |
-| Python blocked | 2,542 | 2,486 | 1,919 | 0.997% |
-| C blocked | 21.0 | 18.7 | 29.9 | 3.593% |
+| Python standard | 4,022 | 3,778 | 2,912 | 0.817% |
+| C standard | 150.901 | 138.267 | 113.489 | 0.736% |
+| Python blocked | 4,359 | 4,091 | 3,197 | 0.997% |
+| C blocked | 107.191 | 93.169 | 100.330 | 3.593% |
 
-Speedup is calculated as
+Speedup is calculated as:
 
-$$
-\text{Speedup} = \frac{T_{\text{Python}}}{T_{\text{C}}}.
-$$
+$$\text{Speedup}=\frac{T_{\text{Python}}}{T_{\text{C}}}$$
 
-The C standard filter was approximately **43 times faster for insertion**, **96 times faster for present lookups**, and **58 times faster for absent lookups**. The C blocked filter was approximately **121, 133, and 64 times faster**, respectively, than its Python counterpart.
+| C Speedup over Python | Insertion | Present Lookup | Absent Lookup |
+|---|---:|---:|---:|
+| Standard filter | 26.7× | 27.3× | 25.7× |
+| Blocked filter | 40.7× | 43.9× | 31.9× |
 
-Both implementations perform $O(k)$ work per operation, but their constant costs differ. Compiled C executes loops, integer arithmetic, and bit operations directly as machine instructions. Python adds interpreter and object-handling overhead to these operations.
+C was substantially faster for every operation. Compiled C avoids much of the interpreter and object-handling overhead associated with Python loops and bit operations. However, the implementations also use different hashing methods: Python uses SHAKE-256, while C uses FNV-1a with double hashing. The speedups therefore reflect both implementation and hashing differences, rather than programming language alone.
 
-However, these results compare **two implementations, not just two programming languages**. The Python implementation uses SHAKE-256 to generate hash values, while the C implementation uses FNV-1a with double hashing. Hashing is included in the timings, so differences in hashing cost also contribute to the measured speedups.
+Within C, blocking improved insertion speed by approximately **1.41×**, present lookups by **1.48×**, and absent lookups by **1.13×**. In this Python run, blocking was slightly slower than the standard filter.
 
-The C implementation required corrections before benchmarking: zero-initializing the arrays, fixing bit packing, using a 64-bit shift operand, and ensuring the blocked filter uses all $k$ bit positions. Individual-operation timing was also replaced with batch timing. All inserted-key checks passed after these corrections.
-
-Each corrected filter used **1,250,048 bytes for its bit array**. This excludes stored benchmark keys, object overhead, and diagnostic data, so it does not represent total program memory usage.
-
-Within C, blocking improved insertion speed by approximately **2.44 times** and present-key lookup speed by **1.24 times**, while absent-key lookup times were nearly equal. However, the C blocked filter had a substantially higher false-positive rate than the Python blocked filter: **3.593% versus 0.997%**. This warrants further investigation of the C hash distribution and correlations before treating the implementations as equivalent in accuracy.
-
-These measurements show that the corrected C implementation provides substantially higher throughput, while the Python implementation is useful for experimentation and mathematical analysis. Performance comparisons must account for both execution time and false-positive behavior.
+The speed improvements also come with an accuracy tradeoff. The C blocked filter had a **3.593%** false-positive rate, compared with **0.997%** for Python’s blocked filter. Differences in hash distribution and correlations warrant further investigation. All inserted-key checks passed with zero false negatives.

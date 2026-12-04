@@ -4,6 +4,7 @@
 typedef struct bbfStruct *BlockedStruct;
 
 #include <stdbool.h>
+#include <stddef.h>
 
 BlockedStruct bbf_create(size_t blocks, size_t hashes);
 

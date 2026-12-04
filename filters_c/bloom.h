@@ -4,6 +4,7 @@
 typedef struct bfStruct *BloomStruct;
 
 #include <stdbool.h>
+#include <stddef.h>
 
 BloomStruct bf_create(size_t size, size_t hashes);
 void bf_insert(BloomStruct bf, const char* element);
