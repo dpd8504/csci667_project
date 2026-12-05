@@ -147,4 +147,4 @@ C was substantially faster for every operation. Compiled C avoids much of the in
 
 Within C, blocking improved insertion speed by approximately **1.41×**, present lookups by **1.48×**, and absent lookups by **1.13×**. In this Python run, blocking was slightly slower than the standard filter.
 
-The speed improvements also come with an accuracy tradeoff. The C blocked filter had a **3.593%** false-positive rate, compared with **0.997%** for Python’s blocked filter. This is most likely due to the different hashing methods used.
+The speed improvements also come with an accuracy tradeoff. The C blocked filter had a **1.159%** false-positive rate, compared with **0.997%** for Python’s blocked filter. This is most likely due to the different hashing methods used.
