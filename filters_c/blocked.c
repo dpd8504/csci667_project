@@ -28,7 +28,8 @@ BlockedStruct bbf_create(size_t blocks, size_t hashes) {
 void bbf_insert(BlockedStruct bbf, const char* element) {
     uint64_t fnv_output = fnv_1a(element);
     uint32_t a = (uint32_t)(fnv_output >> 32) & 0xFFFFFFFF;
-    uint32_t b = (uint32_t)fnv_output & 0xFFFFFFFF;
+    // Force an odd step to prevent short cycles within a 512-bit block.
+    uint32_t b = (uint32_t)fnv_output | 1U;
     size_t hash = a % bbf->num_blocks; // select the block separately from the k bit positions
     Block* block = &(bbf->blocks[hash]);
     for(size_t i = 1; i <= bbf->hashes; i++) {
@@ -40,7 +41,8 @@ void bbf_insert(BlockedStruct bbf, const char* element) {
 bool bbf_lookup(BlockedStruct bbf, const char* element) {
     uint64_t fnv_output = fnv_1a(element);
     uint32_t a = (uint32_t)(fnv_output >> 32) & 0xFFFFFFFF;
-    uint32_t b = (uint32_t)fnv_output & 0xFFFFFFFF;
+    // Force an odd step to prevent short cycles within a 512-bit block.
+    uint32_t b = (uint32_t)fnv_output | 1U;
     size_t hash = a % bbf->num_blocks; // select the block separately from the k bit positions
     Block* block = &(bbf->blocks[hash]);
     for(size_t i = 1; i <= bbf->hashes; i++) {

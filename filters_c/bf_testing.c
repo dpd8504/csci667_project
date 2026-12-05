@@ -44,7 +44,7 @@ void bbf_lookup_time(BlockedStruct bbf, const char* element) {
         element, found ? " " : " not ", elapsed);
 }
 
-int main() {
+int bbf_main() {
     BloomStruct bf = bf_create(ARRAY_SIZE, NUM_HASHES);
     BlockedStruct bbf = bbf_create(NUM_BLOCKS, NUM_HASHES);
 

@@ -132,7 +132,7 @@ We compared the Python implementation with the corrected C implementation using 
 | Python standard | 4,022 | 3,778 | 2,912 | 0.817% |
 | C standard | 150.901 | 138.267 | 113.489 | 0.736% |
 | Python blocked | 4,359 | 4,091 | 3,197 | 0.997% |
-| C blocked | 107.191 | 93.169 | 100.330 | 3.593% |
+| C blocked | 107.191 | 93.169 | 100.330 | 1.159% |
 
 Speedup is calculated as:
 
