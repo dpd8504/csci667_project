@@ -43,7 +43,7 @@ At this value, approximately half the bits are set. Since $k$ must be an integer
 Each inserted key independently chooses one of the $B$ blocks. For any particular block, each key has probability $1/B$ of being assigned to it. Its key count therefore follows a binomial distribution:
 
 $$
-X\sim\operatorname{Binomial}\left(n,\frac{1}{B}\right).
+X\sim\mathrm{Binomial}\left(n,\frac{1}{B}\right).
 $$
 
 Using the binomial mean $np$ and variance $np(1-p)$ gives
@@ -53,7 +53,7 @@ E[X]=\lambda=\frac{n}{B},
 $$
 
 $$
-\operatorname{Var}(X)=\lambda\left(1-\frac{1}{B}\right).
+\mathrm{Var}(X)=\lambda\left(1-\frac{1}{B}\right).
 $$
 
 Given that a block contains $x$ keys, it behaves like a smaller Bloom filter with $b$ bits and $kx$ hash selections. Substituting these values into the standard approximation gives
@@ -93,11 +93,10 @@ As blocks become larger, relative load imbalance decreases, and accuracy tends t
 
 Let $s_j$ be the actual number of set bits in block $j$. A uniformly selected position in that block is set with probability $s_j/b$. With $k$ independent query positions, the probability that all are set is $(s_j/b)^k$.
 
-Since a query selects each block with probability $1/B$, averaging over the blocks gives
+Since a query selects each block with probability $1/B$, averaging over the blocks gives 
 
 $$
-f_{\text{occupancy}}
-=
+f_{\text{occupancy}} =
 \frac{1}{B}
 \sum_{j=1}^{B}
 \left(\frac{s_j}{b}\right)^k.
@@ -106,8 +105,7 @@ $$
 For a standard Bloom filter with $s$ total set bits, the same reasoning gives
 
 $$
-f_{\text{occupancy, standard}}
-=
+f_{\text{occupancy, standard}} =
 \left(\frac{s}{m}\right)^k.
 $$
 
